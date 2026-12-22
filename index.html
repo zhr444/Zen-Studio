@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#05060a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Дзен-Студия — Антистресс для Honor 90</title>
+  <style>
+    :root {
+      --bg: #05060a;
+      --surface: rgba(18, 20, 30, 0.72);
+      --surface-strong: rgba(24, 27, 40, 0.88);
+      --border: rgba(255, 255, 255, 0.11);
+      --text: #f4f6fb;
+      --text-muted: rgba(244, 246, 251, 0.62);
+      --accent-1: #38bdf8;
+      --accent-2: #a855f7;
+      --accent-glow: rgba(56, 189, 248, 0.35);
+      --radius-pill: 999px;
+      --radius-card: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", "Helvetica Neue", Arial, sans-serif;
+      overscroll-behavior: none;
+    }
+
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, rgba(30, 35, 60, 0.35), #05060a 72%);
+    }
+
+    #stage {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    /* Top Floating Bar */
+    .top-bar {
+      position: absolute;
+      top: max(14px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(94%, 640px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      z-index: 20;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      box-shadow: 0 0 14px var(--accent-1);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-badge {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.07);
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.91);
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.13);
+    }
+
+    .icon-btn.active {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: var(--accent-1);
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    .icon-btn svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .palette-swatch {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      border: 1.5px solid rgba(255, 255, 255, 0.65);
+    }
+
+    /* Mode HUD (Subtle floating status & controls) */
+    .mode-hud {
+      position: absolute;
+      top: calc(max(14px, env(safe-area-inset-top)) + 68px);
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      z-index: 15;
+      pointer-events: none;
+      width: min(92%, 520px);
+    }
+
+    .hint-pill {
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(12, 14, 22, 0.62);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 13px;
+      color: var(--text-muted);
+      text-align: center;
+      transition: opacity 0.3s ease;
+    }
+
+    .sub-controls {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .sub-controls.visible {
+      display: flex;
+    }
+
+    .chip-btn {
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .chip-btn:active {
+      transform: scale(0.95);
+    }
+
+    .chip-btn.selected {
+      color: #fff;
+      border-color: var(--accent-1);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(168, 85, 247, 0.24));
+      box-shadow: 0 0 16px var(--accent-glow);
+    }
+
+    .stat-badge {
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stat-num {
+      color: var(--accent-1);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Breathing Center Overlay */
+    .breathe-overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 10;
+      padding-bottom: 30px;
+    }
+
+    .breathe-overlay.visible {
+      display: flex;
+    }
+
+    .breathe-phase {
+      font-size: clamp(24px, 6vw, 34px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.65);
+    }
+
+    .breathe-timer {
+      margin-top: 6px;
+      font-size: clamp(38px, 10vw, 56px);
+      font-weight: 300;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.92;
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.65);
+    }
+
+    .breathe-cycle {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--text-muted);
+      background: rgba(5, 6, 10, 0.55);
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: absolute;
+      bottom: calc(max(18px, env(safe-area-inset-bottom)) + 84px);
+      left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-strong);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 30;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Bottom Mode Dock */
+    .bottom-dock {
+      position: absolute;
+      bottom: max(16px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(94%, 520px);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 7px;
+      background: var(--surface);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      z-index: 20;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+    }
+
+    .dock-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 9px 4px;
+      border: 1px solid transparent;
+      border-radius: 22px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 550;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .dock-btn:active {
+      transform: scale(0.95);
+    }
+
+    .dock-btn svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .dock-btn.active {
+      color: #ffffff;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(168, 85, 247, 0.22));
+      border-color: rgba(255, 255, 255, 0.16);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+    }
+
+    @media (max-width: 390px) {
+      .brand-badge {
+        display: none;
+      }
+      .top-bar {
+        padding: 8px 11px;
+      }
+      .icon-btn {
+        width: 34px;
+        height: 34px;
+      }
+      .dock-btn {
+        font-size: 11px;
+        padding: 8px 2px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <canvas id="stage"></canvas>
+
+    <!-- Top Floating Bar -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-dot" id="brandDot"></span>
+        <span class="brand-title">Дзен-Студия</span>
+        <span class="brand-badge">Honor 90</span>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="btnPalette" title="Сменить палитру" aria-label="Сменить палитру">
+          <span class="palette-swatch"></span>
+        </button>
+        <button class="icon-btn active" id="btnSound" title="Звук" aria-label="Включить или выключить звук">
+          <svg id="iconSoundOn" viewBox="0 0 24 24">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="iconSoundOff" viewBox="0 0 24 24" style="display:none;">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+        <button class="icon-btn active" id="btnVibe" title="Вибрация" aria-label="Включить или выключить вибрацию">
+          <svg viewBox="0 0 24 24">
+            <rect x="7" y="4" width="10" height="16" rx="2"></rect>
+            <path d="M3 8v8"></path>
+            <path d="M21 8v8"></path>
+          </svg>
+        </button>
+        <button class="icon-btn" id="btnReset" title="Очистить" aria-label="Очистить сцену">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Context HUD -->
+    <div class="mode-hud">
+      <div class="hint-pill" id="modeHint">Води пальцем по экрану — частицы потянутся за касанием</div>
+
+      <!-- Bubble mode controls -->
+      <div class="sub-controls" id="bubbleControls">
+        <div class="stat-badge">Лопнуто: <span class="stat-num" id="popCount">0</span></div>
+        <button class="chip-btn" id="btnBurstBubbles">Залп пузырей</button>
+      </div>
+
+      <!-- Breathe mode controls -->
+      <div class="sub-controls" id="breatheControls">
+        <button class="chip-btn selected" data-pattern="box">4-4-4-4 Квадрат</button>
+        <button class="chip-btn" data-pattern="relax">4-7-8 Антистресс</button>
+        <button class="chip-btn" data-pattern="calm">5-5 Спокойствие</button>
+      </div>
+    </div>
+
+    <!-- Breathing Center Readout -->
+    <div class="breathe-overlay" id="breatheOverlay">
+      <div class="breathe-phase" id="breathePhase">Вдох</div>
+      <div class="breathe-timer" id="breatheTimer">4</div>
+      <div class="breathe-cycle" id="breatheCycle">Цикл 1</div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Bottom Mode Dock -->
+    <nav class="bottom-dock" aria-label="Режимы приложения">
+      <button class="dock-btn active" data-mode="flow">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M12 2v3"></path>
+          <path d="M12 19v3"></path>
+          <path d="M4.93 4.93l2.12 2.12"></path>
+          <path d="M16.95 16.95l2.12 2.12"></path>
+          <path d="M2 12h3"></path>
+          <path d="M19 12h3"></path>
+          <path d="M4.93 19.07l2.12-2.12"></path>
+          <path d="M16.95 7.05l2.12-2.12"></path>
+        </svg>
+        <span>Поток</span>
+      </button>
+      <button class="dock-btn" data-mode="ripples">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9"></circle>
+          <circle cx="12" cy="12" r="5"></circle>
+          <circle cx="12" cy="12" r="1.5"></circle>
+        </svg>
+        <span>Вода</span>
+      </button>
+      <button class="dock-btn" data-mode="bubbles">
+        <svg viewBox="0 0 24 24">
+          <circle cx="9" cy="14" r="5"></circle>
+          <circle cx="16.5" cy="8.5" r="3.5"></circle>
+          <circle cx="17" cy="16.5" r="2"></circle>
+        </svg>
+        <span>Пузыри</span>
+      </button>
+      <button class="dock-btn" data-mode="breathe">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 3c2.5 3 5 6 5 10a5 5 0 0 1-10 0c0-4 2.5-7 5-10z"></path>
+        </svg>
+        <span>Дыхание</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // --- Palettes tuned for Honor 90 AMOLED ---
+      const PALETTES = [
+        {
+          name: 'Неон',
+          colors: ['#38bdf8', '#818cf8', '#a855f7', '#22d3ee'],
+          accent1: '#38bdf8',
+          accent2: '#a855f7',
+          glow: 'rgba(56, 189, 248, 0.35)'
+        },
+        {
+          name: 'Закат',
+          colors: ['#fb7185', '#f59e0b', '#f43f5e', '#fbbf24'],
+          accent1: '#fb7185',
+          accent2: '#f59e0b',
+          glow: 'rgba(251, 113, 133, 0.35)'
+        },
+        {
+          name: 'Аврора',
+          colors: ['#34d399', '#2dd4bf', '#38bdf8', '#a3e635'],
+          accent1: '#34d399',
+          accent2: '#2dd4bf',
+          glow: 'rgba(52, 211, 153, 0.35)'
+        },
+        {
+          name: 'Космос',
+          colors: ['#e879f9', '#6366f1', '#c084fc', '#60a5fa'],
+          accent1: '#e879f9',
+          accent2: '#6366f1',
+          glow: 'rgba(232, 121, 249, 0.35)'
+        }
+      ];
+
+      const MODE_HINTS = {
+        flow: 'Води пальцем по экрану — частицы потянутся за касанием',
+        ripples: 'Касайся водной глади — круги звучат как калимба',
+        bubbles: 'Лопай светящиеся пузыри для лёгкого антистресса',
+        breathe: 'Следи за ритмом сферы — 2 минуты, и голова станет легче'
+      };
+
+      const BREATHE_PATTERNS = {
+        box: {
+          name: 'Квадрат 4-4-4-4',
+          phases: [
+            { label: 'Вдох', seconds: 4, scaleFrom: 0.48, scaleTo: 1.0 },
+            { label: 'Задержка', seconds: 4, scaleFrom: 1.0, scaleTo: 1.0 },
+            { label: 'Выдох', seconds: 4, scaleFrom: 1.0, scaleTo: 0.48 },
+            { label: 'Пауза', seconds: 4, scaleFrom: 0.48, scaleTo: 0.48 }
+          ]
+        },
+        relax: {
+          name: 'Антистресс 4-7-8',
+          phases: [
+            { label: 'Вдох', seconds: 4, scaleFrom: 0.46, scaleTo: 1.0 },
+            { label: 'Задержка', seconds: 7, scaleFrom: 1.0, scaleTo: 1.0 },
+            { label: 'Выдох', seconds: 8, scaleFrom: 1.0, scaleTo: 0.46 }
+          ]
+        },
+        calm: {
+          name: 'Спокойствие 5-5',
+          phases: [
+            { label: 'Вдох', seconds: 5, scaleFrom: 0.48, scaleTo: 1.0 },
+            { label: 'Выдох', seconds: 5, scaleFrom: 1.0, scaleTo: 0.48 }
+          ]
+        }
+      };
+
+      // --- Persistent Preferences (sandbox-safe) ---
+      function loadState() {
+        try {
+          const raw = localStorage.getItem('zen_honor90_state_v1');
+          if (raw) return JSON.parse(raw);
+        } catch (_) {}
+        return {};
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem('zen_honor90_state_v1', JSON.stringify({
+            paletteIndex: state.paletteIndex,
+            soundOn: state.soundOn,
+            vibeOn: state.vibeOn,
+            popCount: state.popCount
+          }));
+        } catch (_) {}
+      }
+
+      const saved = loadState();
+
+      const state = {
+        mode: 'flow',
+        paletteIndex: typeof saved.paletteIndex === 'number' ? saved.paletteIndex % PALETTES.length : 0,
+        soundOn: typeof saved.soundOn === 'boolean' ? saved.soundOn : true,
+        vibeOn: typeof saved.vibeOn === 'boolean' ? saved.vibeOn : true,
+        popCount: typeof saved.popCount === 'number' ? saved.popCount : 0,
+        breathePattern: 'box',
+        breathePhaseIdx: 0,
+        breatheElapsed: 0,
+        breatheCycles: 1,
+        width: window.innerWidth,
+        height: window.innerHeight,
+        dpr: Math.min(window.devicePixelRatio || 1, 2),
+        pointers: new Map(),
+        rafId: null,
+        lastTime: 0
+      };
+
+      // --- DOM Refs ---
+      const canvas = document.getElementById('stage');
+      const ctx = canvas.getContext('2d');
+      const modeHintEl = document.getElementById('modeHint');
+      const bubbleControlsEl = document.getElementById('bubbleControls');
+      const breatheControlsEl = document.getElementById('breatheControls');
+      const breatheOverlayEl = document.getElementById('breatheOverlay');
+      const breathePhaseEl = document.getElementById('breathePhase');
+      const breatheTimerEl = document.getElementById('breatheTimer');
+      const breatheCycleEl = document.getElementById('breatheCycle');
+      const popCountEl = document.getElementById('popCount');
+      const btnPalette = document.getElementById('btnPalette');
+      const btnSound = document.getElementById('btnSound');
+      const iconSoundOn = document.getElementById('iconSoundOn');
+      const iconSoundOff = document.getElementById('iconSoundOff');
+      const btnVibe = document.getElementById('btnVibe');
+      const btnReset = document.getElementById('btnReset');
+      const btnBurstBubbles = document.getElementById('btnBurstBubbles');
+      const toastEl = document.getElementById('toast');
+      const dockButtons = Array.from(document.querySelectorAll('.dock-btn'));
+      const patternButtons = Array.from(document.querySelectorAll('#breatheControls .chip-btn'));
+
+      // --- Audio Engine (Web Audio API Pentatonic Synth) ---
+      let audioCtx = null;
+      const PENTATONIC = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00];
+
+      function ensureAudio() {
+        if (!state.soundOn) return null;
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return null;
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(function () {});
+        }
+        return audioCtx;
+      }
+
+      function playChime(normX, volume) {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const idx = Math.max(0, Math.min(PENTATONIC.length - 1, Math.floor(normX * PENTATONIC.length)));
+        const freq = PENTATONIC[idx];
+        const now = ac.currentTime;
+
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+
+        const vol = volume || 0.12;
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(vol, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.15);
+
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + 1.2);
+      }
+
+      function playPopSound(radius) {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const baseFreq = Math.max(220, 680 - radius * 6);
+
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(baseFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.9, now + 0.065);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.16, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.09);
+
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + 0.1);
+      }
+
+      function playBreatheTone(isInhale) {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(isInhale ? 329.63 : 261.63, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.06, now + 0.12);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.9);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + 0.95);
+      }
+
+      let hasUserInteracted = false;
+      window.addEventListener('pointerdown', function () { hasUserInteracted = true; }, { once: true, capture: true });
+
+      function vibrate(pattern) {
+        if (!state.vibeOn || !hasUserInteracted) return;
+        try {
+          if (navigator && typeof navigator.vibrate === 'function') {
+            navigator.vibrate(pattern);
+          }
+        } catch (_) {}
+      }
+
+      // --- Toast Helper ---
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove('show');
+        }, 1800);
+      }
+
+      // --- Palette Helpers ---
+      function currentPalette() {
+        return PALETTES[state.paletteIndex];
+      }
+
+      function randomColor() {
+        const cols = currentPalette().colors;
+        return cols[Math.floor(Math.random() * cols.length)];
+      }
+
+      function applyPaletteVars() {
+        const p = currentPalette();
+        document.documentElement.style.setProperty('--accent-1', p.accent1);
+        document.documentElement.style.setProperty('--accent-2', p.accent2);
+        document.documentElement.style.setProperty('--accent-glow', p.glow);
+      }
+
+      // --- Scene Entities ---
+      let flowParticles = [];
+      let ripples = [];
+      let bubbles = [];
+      let sparks = [];
+      let lastRippleSoundTime = 0;
+
+      function initFlowParticles() {
+        flowParticles = [];
+        const count = Math.min(180, Math.max(95, Math.floor((state.width * state.height) / 5500)));
+        for (let i = 0; i < count; i++) {
+          flowParticles.push({
+            x: Math.random() * state.width,
+            y: Math.random() * state.height,
+            vx: (Math.random() - 0.5) * 0.8,
+            vy: (Math.random() - 0.5) * 0.8,
+            size: 1.6 + Math.random() * 2.6,
+            color: randomColor(),
+            alpha: 0.45 + Math.random() * 0.5
+          });
+        }
+      }
+
+      function spawnFlowBurst(x, y, count) {
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 0.8 + Math.random() * 3.2;
+          flowParticles.push({
+            x: x,
+            y: y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            size: 1.8 + Math.random() * 2.8,
+            color: randomColor(),
+            alpha: 0.95
+          });
+        }
+        if (flowParticles.length > 260) {
+          flowParticles.splice(0, flowParticles.length - 260);
+        }
+      }
+
+      function spawnRipple(x, y, playAudio) {
+        ripples.push({
+          x: x,
+          y: y,
+          radius: 6,
+          maxRadius: Math.min(state.width, state.height) * 0.38 + Math.random() * 70,
+          alpha: 0.95,
+          lineWidth: 2.6,
+          color: randomColor()
+        });
+        if (ripples.length > 35) ripples.shift();
+        if (playAudio) {
+          const now = performance.now();
+          if (now - lastRippleSoundTime > 95) {
+            playChime(x / Math.max(1, state.width), 0.11);
+            lastRippleSoundTime = now;
+          }
+        }
+      }
+
+      function createBubble(startAtBottom) {
+        const r = 22 + Math.random() * 26;
+        return {
+          x: r + Math.random() * Math.max(40, state.width - r * 2),
+          y: startAtBottom ? state.height + r + Math.random() * 120 : 120 + Math.random() * Math.max(80, state.height - 240),
+          r: r,
+          vy: -(0.55 + Math.random() * 0.95),
+          wobbleOffset: Math.random() * Math.PI * 2,
+          wobbleSpeed: 0.015 + Math.random() * 0.02,
+          color: randomColor()
+        };
+      }
+
+      function initBubbles() {
+        bubbles = [];
+        const target = Math.min(20, Math.max(12, Math.floor(state.width / 32)));
+        for (let i = 0; i < target; i++) {
+          bubbles.push(createBubble(false));
+        }
+      }
+
+      function spawnSparks(x, y, color, count) {
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+          const speed = 1.6 + Math.random() * 3.8;
+          sparks.push({
+            x: x,
+            y: y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            r: 2 + Math.random() * 2.5,
+            alpha: 1,
+            color: color
+          });
+        }
+      }
+
+      function tryPopBubble(x, y) {
+        for (let i = bubbles.length - 1; i >= 0; i--) {
+          const b = bubbles[i];
+          const dx = x - b.x;
+          const dy = y - b.y;
+          if (dx * dx + dy * dy <= (b.r + 10) * (b.r + 10)) {
+            spawnSparks(b.x, b.y, b.color, 12);
+            playPopSound(b.r);
+            vibrate(14);
+            bubbles.splice(i, 1);
+            bubbles.push(createBubble(true));
+            state.popCount += 1;
+            popCountEl.textContent = String(state.popCount);
+            saveState();
+            return true;
+          }
+        }
+        return false;
+      }
+
+      // --- Resize Handling ---
+      function resizeCanvas() {
+        state.width = window.innerWidth;
+        state.height = window.innerHeight;
+        state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(state.width * state.dpr);
+        canvas.height = Math.floor(state.height * state.dpr);
+        canvas.style.width = state.width + 'px';
+        canvas.style.height = state.height + 'px';
+        ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+
+        if (flowParticles.length === 0) initFlowParticles();
+        if (bubbles.length === 0) initBubbles();
+      }
+
+      // --- Mode Switching ---
+      function setMode(newMode) {
+        state.mode = newMode;
+        modeHintEl.textContent = MODE_HINTS[newMode] || '';
+
+        dockButtons.forEach(function (btn) {
+          btn.classList.toggle('active', btn.dataset.mode === newMode);
+        });
+
+        bubbleControlsEl.classList.toggle('visible', newMode === 'bubbles');
+        breatheControlsEl.classList.toggle('visible', newMode === 'breathe');
+        breatheOverlayEl.classList.toggle('visible', newMode === 'breathe');
+
+        // Clear trail background cleanly
+        ctx.fillStyle = '#05060a';
+        ctx.fillRect(0, 0, state.width, state.height);
+
+        if (newMode === 'flow' && flowParticles.length === 0) {
+          initFlowParticles();
+        } else if (newMode === 'ripples') {
+          spawnRipple(state.width * 0.5, state.height * 0.5, false);
+        } else if (newMode === 'bubbles' && bubbles.length < 10) {
+          initBubbles();
+        } else if (newMode === 'breathe') {
+          resetBreathe();
+        }
+
+        vibrate(10);
+      }
+
+      function resetBreathe() {
+        state.breathePhaseIdx = 0;
+        state.breatheElapsed = 0;
+        state.breatheCycles = 1;
+        updateBreatheDOM();
+      }
+
+      function updateBreatheDOM() {
+        const pattern = BREATHE_PATTERNS[state.breathePattern];
+        const phase = pattern.phases[state.breathePhaseIdx];
+        const remaining = Math.max(1, Math.ceil(phase.seconds - state.breatheElapsed));
+        breathePhaseEl.textContent = phase.label;
+        breatheTimerEl.textContent = String(remaining);
+        breatheCycleEl.textContent = 'Цикл ' + state.breatheCycles;
+      }
+
+      // --- Render Loops per Mode ---
+      function renderFlow(dt) {
+        // Motion trail fade
+        ctx.fillStyle = 'rgba(5, 6, 10, 0.16)';
+        ctx.fillRect(0, 0, state.width, state.height);
+
+        const activePointers = Array.from(state.pointers.values());
+
+        for (let i = 0; i < flowParticles.length; i++) {
+          const p = flowParticles[i];
+
+          if (activePointers.length > 0) {
+            for (let j = 0; j < activePointers.length; j++) {
+              const ptr = activePointers[j];
+              const dx = ptr.x - p.x;
+              const dy = ptr.y - p.y;
+              const distSq = dx * dx + dy * dy + 120;
+              const dist = Math.sqrt(distSq);
+              const force = Math.min(0.45, 220 / distSq);
+              // Gentle orbital swirl + attraction
+              p.vx += (dx / dist) * force * 1.4 - (dy / dist) * force * 0.65;
+              p.vy += (dy / dist) * force * 1.4 + (dx / dist) * force * 0.65;
+            }
+          } else {
+            // Subtle organic drift
+            p.vx += (Math.random() - 0.5) * 0.04;
+            p.vy += (Math.random() - 0.5) * 0.04;
+          }
+
+          p.vx *= 0.965;
+          p.vy *= 0.965;
+          p.x += p.vx * (dt * 60);
+          p.y += p.vy * (dt * 60);
+
+          if (p.x < 0) p.x += state.width;
+          if (p.x > state.width) p.x -= state.width;
+          if (p.y < 0) p.y += state.height;
+          if (p.y > state.height) p.y -= state.height;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = p.alpha;
+          ctx.fill();
+        }
+
+        // Draw subtle glow at touch points
+        ctx.globalAlpha = 1;
+        for (let j = 0; j < activePointers.length; j++) {
+          const ptr = activePointers[j];
+          const grad = ctx.createRadialGradient(ptr.x, ptr.y, 2, ptr.x, ptr.y, 68);
+          grad.addColorStop(0, currentPalette().accent1 + '55');
+          grad.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(ptr.x, ptr.y, 68, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function renderRipples(dt) {
+        ctx.fillStyle = 'rgba(5, 6, 10, 0.22)';
+        ctx.fillRect(0, 0, state.width, state.height);
+
+        // Occasional ambient raindrop ripple if empty
+        if (ripples.length < 2 && Math.random() < 0.015) {
+          spawnRipple(
+            state.width * (0.2 + Math.random() * 0.6),
+            state.height * (0.25 + Math.random() * 0.5),
+            false
+          );
+        }
+
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const r = ripples[i];
+          r.radius += 125 * dt;
+          const progress = r.radius / r.maxRadius;
+          r.alpha = Math.max(0, 1 - progress);
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
+          ctx.strokeStyle = r.color;
+          ctx.lineWidth = Math.max(0.6, r.lineWidth * (1 - progress * 0.7));
+          ctx.globalAlpha = r.alpha;
+          ctx.shadowColor = r.color;
+          ctx.shadowBlur = 14;
+          ctx.stroke();
+
+          // Secondary inner echo ring
+          if (r.radius > 18) {
+            ctx.beginPath();
+            ctx.arc(r.x, r.y, r.radius * 0.74, 0, Math.PI * 2);
+            ctx.globalAlpha = r.alpha * 0.45;
+            ctx.lineWidth = 1.1;
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          if (r.radius >= r.maxRadius) {
+            ripples.splice(i, 1);
+          }
+        }
+      }
+
+      function renderBubbles(dt) {
+        ctx.fillStyle = '#05060a';
+        ctx.fillRect(0, 0, state.width, state.height);
+
+        // Soft ambient radial glow
+        const bgGrad = ctx.createRadialGradient(
+          state.width * 0.5, state.height * 0.45, 20,
+          state.width * 0.5, state.height * 0.45, Math.max(state.width, state.height) * 0.65
+        );
+        bgGrad.addColorStop(0, currentPalette().accent2 + '18');
+        bgGrad.addColorStop(1, 'rgba(5,6,10,0)');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, state.width, state.height);
+
+        for (let i = 0; i < bubbles.length; i++) {
+          const b = bubbles[i];
+          b.y += b.vy * (dt * 60);
+          b.wobbleOffset += b.wobbleSpeed * (dt * 60);
+          const drawX = b.x + Math.sin(b.wobbleOffset) * 10;
+
+          if (b.y + b.r < -20) {
+            bubbles[i] = createBubble(true);
+            continue;
+          }
+
+          ctx.save();
+          const grad = ctx.createRadialGradient(
+            drawX - b.r * 0.32, b.y - b.r * 0.32, b.r * 0.08,
+            drawX, b.y, b.r
+          );
+          grad.addColorStop(0, 'rgba(255, 255, 255, 0.55)');
+          grad.addColorStop(0.35, b.color + '44');
+          grad.addColorStop(0.85, b.color + '22');
+          grad.addColorStop(1, b.color + 'cc');
+
+          ctx.beginPath();
+          ctx.arc(drawX, b.y, b.r, 0, Math.PI * 2);
+          ctx.fillStyle = grad;
+          ctx.fill();
+
+          ctx.lineWidth = 1.6;
+          ctx.strokeStyle = b.color;
+          ctx.globalAlpha = 0.85;
+          ctx.stroke();
+
+          // Glossy highlight arc
+          ctx.beginPath();
+          ctx.arc(drawX - b.r * 0.28, b.y - b.r * 0.28, b.r * 0.22, Math.PI * 1.1, Math.PI * 1.65);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+          ctx.lineWidth = 2.2;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Render pop sparks
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const s = sparks[i];
+          s.x += s.vx * (dt * 60);
+          s.y += s.vy * (dt * 60);
+          s.vx *= 0.94;
+          s.vy *= 0.94;
+          s.alpha -= 2.4 * dt;
+
+          if (s.alpha <= 0) {
+            sparks.splice(i, 1);
+            continue;
+          }
+
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = s.color;
+          ctx.globalAlpha = Math.max(0, s.alpha);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      function renderBreathe(dt) {
+        ctx.fillStyle = '#05060a';
+        ctx.fillRect(0, 0, state.width, state.height);
+
+        const pattern = BREATHE_PATTERNS[state.breathePattern];
+        let phase = pattern.phases[state.breathePhaseIdx];
+
+        state.breatheElapsed += dt;
+        if (state.breatheElapsed >= phase.seconds) {
+          state.breatheElapsed -= phase.seconds;
+          state.breathePhaseIdx += 1;
+          if (state.breathePhaseIdx >= pattern.phases.length) {
+            state.breathePhaseIdx = 0;
+            state.breatheCycles += 1;
+          }
+          phase = pattern.phases[state.breathePhaseIdx];
+          if (phase.label === 'Вдох') {
+            playBreatheTone(true);
+            vibrate([20, 40, 20]);
+          } else if (phase.label === 'Выдох') {
+            playBreatheTone(false);
+            vibrate(25);
+          } else {
+            vibrate(12);
+          }
+        }
+        updateBreatheDOM();
+
+        // Smooth ease-in-out interpolation
+        const t = Math.min(1, Math.max(0, state.breatheElapsed / phase.seconds));
+        const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        const scale = phase.scaleFrom + (phase.scaleTo - phase.scaleFrom) * eased;
+
+        const cx = state.width * 0.5;
+        const cy = state.height * 0.5 - 14;
+        const maxR = Math.min(state.width, state.height) * 0.34;
+        const r = maxR * scale;
+        const pal = currentPalette();
+
+        // Outer ambient halos
+        for (let ring = 3; ring >= 1; ring--) {
+          const rr = r * (1 + ring * 0.16);
+          const grad = ctx.createRadialGradient(cx, cy, r * 0.3, cx, cy, rr);
+          grad.addColorStop(0, pal.accent1 + '28');
+          grad.addColorStop(0.65, pal.accent2 + '16');
+          grad.addColorStop(1, 'rgba(5, 6, 10, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(cx, cy, rr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Core luminous sphere
+        const coreGrad = ctx.createRadialGradient(cx - r * 0.25, cy - r * 0.25, r * 0.1, cx, cy, r);
+        coreGrad.addColorStop(0, pal.accent1 + 'dd');
+        coreGrad.addColorStop(0.6, pal.accent2 + 'aa');
+        coreGrad.addColorStop(1, pal.accent2 + '33');
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fillStyle = coreGrad;
+        ctx.fill();
+
+        // Crisp glowing border ring
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Progress arc around the sphere
+        ctx.beginPath();
+        ctx.arc(cx, cy, r + 10, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * t);
+        ctx.strokeStyle = pal.accent1;
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+      }
+
+      function animate(now) {
+        if (!state.lastTime) state.lastTime = now;
+        const dt = Math.min(0.05, Math.max(0.001, (now - state.lastTime) / 1000));
+        state.lastTime = now;
+
+        if (state.mode === 'flow') {
+          renderFlow(dt);
+        } else if (state.mode === 'ripples') {
+          renderRipples(dt);
+        } else if (state.mode === 'bubbles') {
+          renderBubbles(dt);
+        } else if (state.mode === 'breathe') {
+          renderBreathe(dt);
+        }
+
+        state.rafId = requestAnimationFrame(animate);
+      }
+
+      // --- Pointer Interactions ---
+      function handlePointerDown(e) {
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        state.pointers.set(e.pointerId, { x: x, y: y });
+
+        if (state.mode === 'flow') {
+          spawnFlowBurst(x, y, 10);
+          playChime(x / Math.max(1, state.width), 0.08);
+          vibrate(8);
+        } else if (state.mode === 'ripples') {
+          spawnRipple(x, y, true);
+          vibrate(10);
+        } else if (state.mode === 'bubbles') {
+          if (!tryPopBubble(x, y)) {
+            // Spawn a fresh bubble where user tapped empty space
+            const b = createBubble(false);
+            b.x = x;
+            b.y = y;
+            bubbles.push(b);
+            if (bubbles.length > 30) bubbles.shift();
+          }
+        }
+      }
+
+      function handlePointerMove(e) {
+        if (!state.pointers.has(e.pointerId)) return;
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const prev = state.pointers.get(e.pointerId);
+        const dist = Math.hypot(x - prev.x, y - prev.y);
+        state.pointers.set(e.pointerId, { x: x, y: y });
+
+        if (state.mode === 'flow' && dist > 10) {
+          spawnFlowBurst(x, y, 2);
+        } else if (state.mode === 'ripples' && dist > 36) {
+          spawnRipple(x, y, true);
+        } else if (state.mode === 'bubbles') {
+          tryPopBubble(x, y);
+        }
+      }
+
+      function handlePointerUp(e) {
+        state.pointers.delete(e.pointerId);
+      }
+
+      canvas.addEventListener('pointerdown', handlePointerDown);
+      canvas.addEventListener('pointermove', handlePointerMove);
+      canvas.addEventListener('pointerup', handlePointerUp);
+      canvas.addEventListener('pointercancel', handlePointerUp);
+      canvas.addEventListener('pointerleave', handlePointerUp);
+
+      // --- UI Controls ---
+      dockButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setMode(btn.dataset.mode);
+        });
+      });
+
+      patternButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.breathePattern = btn.dataset.pattern;
+          patternButtons.forEach(function (b) {
+            b.classList.toggle('selected', b === btn);
+          });
+          resetBreathe();
+          showToast('Ритм: ' + BREATHE_PATTERNS[state.breathePattern].name);
+        });
+      });
+
+      btnPalette.addEventListener('click', function () {
+        state.paletteIndex = (state.paletteIndex + 1) % PALETTES.length;
+        applyPaletteVars();
+        // Recolor existing particles & bubbles
+        flowParticles.forEach(function (p) { p.color = randomColor(); });
+        bubbles.forEach(function (b) { b.color = randomColor(); });
+        saveState();
+        vibrate(12);
+        showToast('Палитра: ' + currentPalette().name);
+      });
+
+      function updateSoundBtn() {
+        btnSound.classList.toggle('active', state.soundOn);
+        iconSoundOn.style.display = state.soundOn ? 'block' : 'none';
+        iconSoundOff.style.display = state.soundOn ? 'none' : 'block';
+      }
+
+      btnSound.addEventListener('click', function () {
+        state.soundOn = !state.soundOn;
+        updateSoundBtn();
+        saveState();
+        if (state.soundOn) {
+          playChime(0.5, 0.1);
+          showToast('Звук включён');
+        } else {
+          showToast('Звук выключен');
+        }
+      });
+
+      function updateVibeBtn() {
+        btnVibe.classList.toggle('active', state.vibeOn);
+      }
+
+      btnVibe.addEventListener('click', function () {
+        state.vibeOn = !state.vibeOn;
+        updateVibeBtn();
+        saveState();
+        if (state.vibeOn) {
+          vibrate(18);
+          showToast('Вибрация включена');
+        } else {
+          showToast('Вибрация выключена');
+        }
+      });
+
+      btnReset.addEventListener('click', function () {
+        vibrate(15);
+        if (state.mode === 'flow') {
+          initFlowParticles();
+          showToast('Поток обновлён');
+        } else if (state.mode === 'ripples') {
+          ripples = [];
+          spawnRipple(state.width * 0.5, state.height * 0.5, false);
+          showToast('Вода спокойна');
+        } else if (state.mode === 'bubbles') {
+          state.popCount = 0;
+          popCountEl.textContent = '0';
+          initBubbles();
+          saveState();
+          showToast('Счётчик сброшен');
+        } else if (state.mode === 'breathe') {
+          resetBreathe();
+          showToast('Дыхание с начала');
+        }
+      });
+
+      btnBurstBubbles.addEventListener('click', function () {
+        vibrate([12, 30, 12]);
+        for (let i = 0; i < 8; i++) {
+          bubbles.push(createBubble(true));
+        }
+        if (bubbles.length > 34) {
+          bubbles.splice(0, bubbles.length - 34);
+        }
+        playChime(0.75, 0.1);
+      });
+
+      // --- Init ---
+      window.addEventListener('resize', resizeCanvas);
+
+      window.addEventListener('load', function () {
+        applyPaletteVars();
+        updateSoundBtn();
+        updateVibeBtn();
+        popCountEl.textContent = String(state.popCount);
+        resizeCanvas();
+        setMode('flow');
+        if (state.rafId) cancelAnimationFrame(state.rafId);
+        state.rafId = requestAnimationFrame(animate);
+      });
+    })();
+  </script>
+</body>
+</html>
